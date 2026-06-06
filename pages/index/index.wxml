@@ -3,11 +3,11 @@
   <!-- 状态栏占位 -->
   <view style="height: {{statusBarHeight}}px;"></view>
 
-  <!-- 导航栏：小区选择，与胶囊按钮同行 -->
+  <!-- 导航栏：地区选择 -->
   <view class="nav-header" style="height: {{navHeight}}px;">
-    <view class="community-select" bindtap="onCommunityTap">
+    <view class="community-select" bindtap="onDistrictTap">
       <icon name="map-pin" size="32" color="#C67A52"></icon>
-      <text class="community-name">{{currentCommunity}}</text>
+      <text class="community-name">{{currentDistrict}}</text>
       <icon name="caret-down" size="24" color="#999"></icon>
     </view>
   </view>
@@ -16,7 +16,7 @@
   <view class="search-header">
     <view class="search-input" bindtap="goSearch">
       <icon name="search" size="32" color="#AAAAAA"></icon>
-      <text class="search-placeholder">搜索闲置物品、服务、求助...</text>
+      <text class="search-placeholder">搜索领养宠物、品种...</text>
     </view>
   </view>
 
@@ -29,85 +29,85 @@
       </swiper-item>
     </swiper>
 
-    <!-- 分类胶囊 -->
+    <!-- 物种筛选 -->
     <scroll-view scroll-x class="type-scroll" enhanced show-scrollbar="{{false}}">
       <view class="type-list">
-        <view class="type-pill {{activeType === item.id ? 'active' : ''}}"
-              wx:for="{{contentTypes}}" wx:key="id"
-              bindtap="onTypeChange" data-id="{{item.id}}">
+        <view class="type-pill {{activeSpecies === item.id ? 'active' : ''}}"
+              wx:for="{{speciesTabs}}" wx:key="id"
+              bindtap="onSpeciesChange" data-id="{{item.id}}">
           <text>{{item.name}}</text>
         </view>
       </view>
     </scroll-view>
 
-    <!-- 商品瀑布流 -->
+    <!-- 领养瀑布流 -->
     <view class="product-grid">
       <view class="grid-column">
-        <view class="product-card" wx:for="{{leftProducts}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="product-card" wx:for="{{leftPets}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
           <view class="card-image" style="height: {{item.imgHeight || 335}}rpx">
             <image src="{{item.images[0]}}" mode="aspectFill" class="product-img" bindload="onImgLoad" data-col="left" data-idx="{{index}}"></image>
-            <view class="free-badge" wx:if="{{item.isFree}}">免费</view>
+            <view class="pet-status-badge {{item.status === 'adopted' ? 'adopted' : ''}}">{{item.statusLabel}}</view>
           </view>
           <view class="card-info">
             <text class="product-title line-clamp-2">{{item.title}}</text>
-            <view class="price-row">
-              <text class="price" wx:if="{{!item.isFree}}">¥{{item.price}}</text>
-              <text class="price free-price" wx:else>免费自取</text>
-              <text class="original-price" wx:if="{{item.originalPrice > 0 && !item.isFree}}">¥{{item.originalPrice}}</text>
+            <view class="pet-meta">
+              <text class="pet-species">{{item.speciesLabel}}</text>
+              <text wx:if="{{item.breed}}" class="pet-breed">{{item.breed}}</text>
+              <text wx:if="{{item.ageText}}" class="pet-age">{{item.ageText}}</text>
             </view>
             <view class="card-footer">
-              <text class="seller-info">{{item.communityName}}{{item.building ? ' ' + item.building : ''}}</text>
-                          </view>
+              <text class="seller-info">{{item.districtName}}</text>
+            </view>
           </view>
         </view>
       </view>
       <view class="grid-column">
-        <view class="product-card" wx:for="{{rightProducts}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+        <view class="product-card" wx:for="{{rightPets}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
           <view class="card-image" style="height: {{item.imgHeight || 335}}rpx">
             <image src="{{item.images[0]}}" mode="aspectFill" class="product-img" bindload="onImgLoad" data-col="right" data-idx="{{index}}"></image>
-            <view class="free-badge" wx:if="{{item.isFree}}">免费</view>
+            <view class="pet-status-badge {{item.status === 'adopted' ? 'adopted' : ''}}">{{item.statusLabel}}</view>
           </view>
           <view class="card-info">
             <text class="product-title line-clamp-2">{{item.title}}</text>
-            <view class="price-row">
-              <text class="price" wx:if="{{!item.isFree}}">¥{{item.price}}</text>
-              <text class="price free-price" wx:else>免费自取</text>
-              <text class="original-price" wx:if="{{item.originalPrice > 0 && !item.isFree}}">¥{{item.originalPrice}}</text>
+            <view class="pet-meta">
+              <text class="pet-species">{{item.speciesLabel}}</text>
+              <text wx:if="{{item.breed}}" class="pet-breed">{{item.breed}}</text>
+              <text wx:if="{{item.ageText}}" class="pet-age">{{item.ageText}}</text>
             </view>
             <view class="card-footer">
-              <text class="seller-info">{{item.communityName}}{{item.building ? ' ' + item.building : ''}}</text>
-                          </view>
+              <text class="seller-info">{{item.districtName}}</text>
+            </view>
           </view>
         </view>
       </view>
     </view>
 
     <view class="load-more" wx:if="{{loadingMore}}">加载中...</view>
-    <view class="load-more" wx:elif="{{!hasMore && products.length > 0}}">— 没有更多了 —</view>
+    <view class="load-more" wx:elif="{{!hasMore && pets.length > 0}}">— 没有更多了 —</view>
+    <view class="empty-tip" wx:if="{{pets.length === 0 && !loadingMore}}">
+      <icon name="paw-print" size="80" color="#ddd"></icon>
+      <text>该地区暂无待领养宠物</text>
+    </view>
     <view style="height: 160rpx;"></view>
   </scroll-view>
 </view>
 
-<!-- 小区选择弹窗 -->
-<view class="modal-mask" wx:if="{{showCommunityPicker}}" bindtap="closePicker">
+<!-- 地区选择弹窗 -->
+<view class="modal-mask" wx:if="{{showDistrictPicker}}" bindtap="closePicker">
   <view class="modal-content" catchtap="" style="max-height: 80vh; display: flex; flex-direction: column;">
     <view class="modal-header">
-      <text class="modal-title">选择小区</text>
+      <text class="modal-title">选择地区</text>
       <view class="modal-close" bindtap="closePicker">
         <icon name="x" size="36" color="#999"></icon>
       </view>
     </view>
     <scroll-view scroll-y enhanced show-scrollbar="{{false}}" style="flex: 1; max-height: 50vh;" catchtouchmove="">
-      <view class="community-option {{item.name === currentCommunity ? 'selected' : ''}}"
-            wx:for="{{communities}}" wx:key="id"
-            bindtap="selectCommunity" data-item="{{item}}">
+      <view class="community-option {{item.name === currentDistrict ? 'selected' : ''}}"
+            wx:for="{{districts}}" wx:key="id"
+            bindtap="selectDistrict" data-item="{{item}}">
         <text>{{item.name}}</text>
-        <icon wx:if="{{item.name === currentCommunity}}" name="check" size="32" color="#C67A52"></icon>
+        <icon wx:if="{{item.name === currentDistrict}}" name="check" size="32" color="#C67A52"></icon>
       </view>
     </scroll-view>
-    <view class="community-apply-btn" bindtap="goCommunityApply">
-      <icon name="plus-circle" size="32" color="#C67A52"></icon>
-      <text>找不到小区？申请入驻</text>
-    </view>
   </view>
 </view>

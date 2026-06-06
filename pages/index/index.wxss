@@ -292,3 +292,46 @@
   color: #C67A52;
   font-weight: 500;
 }
+
+/* 领养卡片 */
+.pet-status-badge {
+  position: absolute;
+  left: 12rpx;
+  top: 12rpx;
+  padding: 4rpx 14rpx;
+  font-size: 22rpx;
+  color: #fff;
+  background: #C67A52;
+  border-radius: 20rpx;
+}
+.pet-status-badge.adopted {
+  background: #B0B0B0;
+}
+.pet-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx;
+  margin: 8rpx 0 4rpx;
+}
+.pet-species {
+  font-size: 22rpx;
+  color: #C67A52;
+  background: rgba(198, 122, 82, 0.1);
+  padding: 2rpx 12rpx;
+  border-radius: 16rpx;
+}
+.pet-breed, .pet-age {
+  font-size: 24rpx;
+  color: #888;
+}
+.empty-tip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  padding: 120rpx 0;
+  color: #BBB;
+  font-size: 28rpx;
+}

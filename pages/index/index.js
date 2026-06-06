@@ -2,27 +2,28 @@
 const app = getApp();
 const api = require('../../utils/api');
 
-const contentTypes = [
-  { id: 'all', name: '全部', icon: 'squares-four', color: '#C67A52' },
-  { id: 'product', name: '闲置物品', icon: 'clipboard', color: '#C67A52' },
-  { id: 'free', name: '免费送', icon: 'gift', color: '#D49A78' },
-  { id: 'new', name: '最新发布', icon: 'clock', color: '#4A90D9' }
+const speciesTabs = [
+  { id: 'all', name: '全部' },
+  { id: 'cat', name: '猫' },
+  { id: 'dog', name: '狗' },
+  { id: 'other', name: '其他' }
 ];
+
+const SPECIES_LABEL = { cat: '猫', dog: '狗', other: '其他' };
+const STATUS_LABEL = { available: '待领养', adopting: '申请中', adopted: '已领养' };
 
 Page({
   data: {
     statusBarHeight: 44,
     navHeight: 32,
-    currentCommunity: '仁恒峦山美地',
-    communities: [],
-    showCommunityPicker: false,
-    contentTypes: contentTypes,
-    activeType: 'all',
-    sortTabs: ['最新', '最热', '免费'],
-    activeSort: 0,
-    products: [],
-    leftProducts: [],
-    rightProducts: [],
+    currentDistrict: '选择地区',
+    districts: [],
+    showDistrictPicker: false,
+    speciesTabs,
+    activeSpecies: 'all',
+    pets: [],
+    leftPets: [],
+    rightPets: [],
     isRefreshing: false,
     hasMore: true,
     loadingMore: false,
@@ -31,23 +32,22 @@ Page({
   },
 
   onLoad() {
-    const sysInfo = wx.getSystemInfoSync();
     const menuRect = wx.getMenuButtonBoundingClientRect();
-    const community = app.globalData.currentCommunity;
+    const district = app.globalData.currentDistrict;
     this.setData({
       statusBarHeight: menuRect.top,
       navHeight: menuRect.height,
-      communities: app.globalData.communities,
-      currentCommunity: (community && community.name) || '选择小区'
+      districts: app.globalData.districts || [],
+      currentDistrict: (district && district.name) || '选择地区'
     });
-    this.loadCommunities().then(() => {
-      // 如果没有选过小区，默认选第一个
-      if (!app.globalData.currentCommunity && app.globalData.communities.length > 0) {
-        const first = app.globalData.communities[0];
-        this._selectCommunityAndDistrict(first);
-        this.setData({ currentCommunity: first.name });
+    this.loadDistricts().then(() => {
+      if (!app.globalData.currentDistrict && (app.globalData.districts || []).length > 0) {
+        const first = app.globalData.districts[0];
+        app.globalData.currentDistrict = first;
+        wx.setStorageSync('currentDistrict', first);
+        this.setData({ currentDistrict: first.name });
       }
-      this.loadProducts();
+      this.loadPets();
     });
   },
 
@@ -55,168 +55,102 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 });
     }
-    this.loadProducts();
+    this.loadPets();
   },
 
-  // 加载商品数据
-  async loadProducts(loadMore = false) {
+  async loadDistricts() {
+    try {
+      const data = await api.getDistricts();
+      const list = data.list || data || [];
+      if (list.length > 0) {
+        app.globalData.districts = list;
+        this.setData({ districts: list });
+      }
+    } catch (e) {}
+  },
+
+  async loadPets(loadMore = false) {
     if (loadMore && (!this.data.hasMore || this.data.loadingMore)) return;
     if (loadMore) this.setData({ loadingMore: true });
-
     try {
       const pageSize = this.data.pageSize;
       const page = loadMore ? this.data.page + 1 : 1;
       const params = { page, pageSize };
-      const type = this.data.activeType;
-      const sort = this.data.activeSort;
-
-      // 按当前社区过滤
       const district = app.globalData.currentDistrict;
-      if (district && district.id) {
-        params.districtId = district.id;
-      }
+      if (district && district.id) params.districtId = district.id;
+      if (this.data.activeSpecies !== 'all') params.species = this.data.activeSpecies;
 
-      // 分类筛选
-      if (type === 'free') params.isFree = '1';
-      else if (type === 'product') params.isFree = '0';
-      else if (type !== 'all') params.type = type;
+      const data = await api.getPets(params);
+      const newList = (data.list || []).map(p => ({
+        ...p,
+        speciesLabel: SPECIES_LABEL[p.species] || '其他',
+        statusLabel: STATUS_LABEL[p.status] || ''
+      }));
+      const pets = loadMore ? this.data.pets.concat(newList) : newList;
 
-      // 排序
-      params.sort = sort === 0 ? 'new' : 'hot';
-
-      const data = await api.getProducts(params);
-      const newList = data.list || [];
-
-      const products = loadMore ? this.data.products.concat(newList) : newList;
-
-      // 分配瀑布流左右列
       const left = [], right = [];
-      products.forEach((item, index) => {
-        if (index % 2 === 0) left.push(item);
-        else right.push(item);
-      });
+      pets.forEach((item, index) => { (index % 2 === 0 ? left : right).push(item); });
 
       this.setData({
-        products,
-        leftProducts: left,
-        rightProducts: right,
+        pets,
+        leftPets: left,
+        rightPets: right,
         page,
         hasMore: newList.length >= pageSize,
         loadingMore: false
       });
     } catch (err) {
-      console.log('加载商品失败', err);
+      console.log('加载领养列表失败', err);
       this.setData({ loadingMore: false });
     }
   },
 
-  // 上拉加载更多
-  onLoadMore() {
-    this.loadProducts(true);
-  },
+  onLoadMore() { this.loadPets(true); },
 
-  // 图片加载完成：按真实宽高算高度，最高封顶 3:4 比例（高/宽 ≤ 4/3）
+  // 图片加载：按真实宽高算高度，封顶 3:4
   onImgLoad(e) {
     const { col, idx } = e.currentTarget.dataset;
     const { width, height } = e.detail;
     if (!width || !height) return;
-    const COL_W = 335; // rpx
+    const COL_W = 335;
     const ratio = Math.min(height / width, 4 / 3);
     const imgHeight = Math.round(COL_W * ratio);
-    const key = col === 'left' ? 'leftProducts' : 'rightProducts';
+    const key = col === 'left' ? 'leftPets' : 'rightPets';
     const list = this.data[key];
     if (!list[idx] || list[idx].imgHeight === imgHeight) return;
     this.setData({ [`${key}[${idx}].imgHeight`]: imgHeight });
   },
 
-  // 分类切换
-  onTypeChange(e) {
+  onSpeciesChange(e) {
     const id = e.currentTarget.dataset.id;
-    this.setData({ activeType: id });
-    this.loadProducts();
+    this.setData({ activeSpecies: id });
+    this.loadPets();
   },
 
-  // 排序切换
-  onSortChange(e) {
-    const index = e.currentTarget.dataset.index;
-    this.setData({ activeSort: index });
-    this.loadProducts();
-  },
-
-  // 下拉刷新
   async onRefresh() {
     this.setData({ isRefreshing: true });
-    await this.loadProducts();
+    await this.loadPets();
     this.setData({ isRefreshing: false });
-    wx.showToast({ title: '刷新成功', icon: 'none' });
   },
 
-  // 小区选择
-  onCommunityTap() {
-    this.setData({ showCommunityPicker: true });
-  },
-  closePicker() {
-    this.setData({ showCommunityPicker: false });
-  },
-  selectCommunity(e) {
+  onDistrictTap() { this.setData({ showDistrictPicker: true }); },
+  closePicker() { this.setData({ showDistrictPicker: false }); },
+  selectDistrict(e) {
     const item = e.currentTarget.dataset.item;
-    this._selectCommunityAndDistrict(item);
-    this.setData({
-      currentCommunity: item.name,
-      showCommunityPicker: false
-    });
-    this.loadProducts();
+    app.globalData.currentDistrict = item;
+    wx.setStorageSync('currentDistrict', item);
+    this.setData({ currentDistrict: item.name, showDistrictPicker: false });
+    this.loadPets();
     wx.showToast({ title: '已切换至' + item.name, icon: 'none' });
   },
-  // 选小区时自动关联社区
-  _selectCommunityAndDistrict(community) {
-    app.globalData.currentCommunity = community;
-    wx.setStorageSync('currentCommunity', community);
-    // 从 districts 列表中找到该小区所属的社区
-    const districts = app.globalData.districts || [];
-    const parentDistrict = districts.find(d =>
-      d.communities && d.communities.some(c => c.id === community.id)
-    );
-    if (parentDistrict) {
-      app.globalData.currentDistrict = parentDistrict;
-      wx.setStorageSync('currentDistrict', parentDistrict);
-    }
-  },
-  goCommunityApply() {
-    this.setData({ showCommunityPicker: false });
-    wx.navigateTo({ url: '/pages/communityApply/communityApply' });
-  },
-  async loadCommunities() {
-    try {
-      // 加载社区列表（含小区映射）
-      const districtData = await api.getDistricts();
-      const districtList = districtData.list || [];
-      if (districtList.length > 0) {
-        app.globalData.districts = districtList;
-      }
-      // 加载小区列表
-      const data = await api.getCommunities();
-      const list = data.list || data;
-      if (list && list.length > 0) {
-        app.globalData.communities = list;
-        this.setData({ communities: list });
-      }
-    } catch (err) {}
-  },
 
-  // 导航
-  goSearch() {
-    wx.navigateTo({ url: '/pages/search/search' });
-  },
+  goSearch() { wx.navigateTo({ url: '/pages/search/search' }); },
   goDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
+    wx.navigateTo({ url: '/pages/petDetail/petDetail?id=' + id });
   },
 
   onShareAppMessage() {
-    return {
-      title: '邻里互助 - 社区闲置好物交易',
-      path: '/pages/index/index'
-    };
+    return { title: '邻里宠物领养救助 - 给毛孩子一个家', path: '/pages/index/index' };
   }
 });
