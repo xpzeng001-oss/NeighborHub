@@ -111,6 +111,24 @@ const getPetDetail  = (id)       => request({ url: '/api/pets/' + id });
 const createPet     = (data)     => request({ url: '/api/pets', method: 'POST', data });
 const deletePet     = (id)       => request({ url: '/api/pets/' + id, method: 'DELETE' });
 const respondPet    = (id)       => request({ url: '/api/pets/' + id + '/respond', method: 'POST' });
+const updatePet          = (id, data) => request({ url: '/api/pets/' + id, method: 'PUT', data });
+const togglePetFavorite  = (id)       => request({ url: '/api/pets/' + id + '/favorite', method: 'POST' });
+const markPetAdopted     = (id)       => request({ url: '/api/pets/' + id + '/adopted', method: 'PUT' });
+const getMyPetFavorites  = (params)   => request({ url: '/api/pets/favorites', data: params });
+// 走失寻回
+const getLostFound        = (params)   => request({ url: '/api/lost-found', data: params });
+const getLostFoundDetail  = (id)       => request({ url: '/api/lost-found/' + id });
+const createLostFound     = (data)     => request({ url: '/api/lost-found', method: 'POST', data });
+const updateLostFound     = (id, data) => request({ url: '/api/lost-found/' + id, method: 'PUT', data });
+const deleteLostFound     = (id)       => request({ url: '/api/lost-found/' + id, method: 'DELETE' });
+const resolveLostFound    = (id)       => request({ url: '/api/lost-found/' + id + '/resolve', method: 'PUT' });
+// 领养申请
+const createAdoption       = (data)     => request({ url: '/api/adoptions', method: 'POST', data });
+const getMyAdoptions       = ()         => request({ url: '/api/adoptions/mine' });
+const getReceivedAdoptions = ()         => request({ url: '/api/adoptions/received' });
+const approveAdoption      = (id)       => request({ url: '/api/adoptions/' + id + '/approve', method: 'PUT' });
+const rejectAdoption       = (id, data) => request({ url: '/api/adoptions/' + id + '/reject', method: 'PUT', data });
+const withdrawAdoption     = (id)       => request({ url: '/api/adoptions/' + id + '/withdraw', method: 'PUT' });
 const getActivities     = (params)   => request({ url: '/api/activities', data: params });
 const getActivityDetail = (id)       => request({ url: '/api/activities/' + id });
 const createActivity    = (data)     => request({ url: '/api/activities', method: 'POST', data });
@@ -197,6 +215,9 @@ module.exports = {
   getServiceDetail, createService,
   getActivities, getActivityDetail, createActivity, deleteActivity, updateActivity, joinActivity, cancelActivity,
   getPets, getPetDetail, createPet, deletePet, respondPet,
+  updatePet, togglePetFavorite, markPetAdopted, getMyPetFavorites,
+  getLostFound, getLostFoundDetail, createLostFound, updateLostFound, deleteLostFound, resolveLostFound,
+  createAdoption, getMyAdoptions, getReceivedAdoptions, approveAdoption, rejectAdoption, withdrawAdoption,
   getUser, updateUser, getCoinLogs,
   getMyFavorites, getReports, createReport, getFeedbacks, createFeedback,
   uploadImage, uploadImages, getAvatarConfig,
