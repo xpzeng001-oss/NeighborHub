@@ -23,6 +23,7 @@ const CoinLog = require('./CoinLog');
 const Activity = require('./Activity');
 const ServicePost = require('./ServicePost');
 const WechatGroup = require('./WechatGroup');
+const Pet = require('./Pet');
 
 // User <-> Product
 User.hasMany(Product, { foreignKey: 'user_id' });
@@ -144,6 +145,12 @@ WechatGroup.belongsTo(User, { as: 'creator', foreignKey: 'created_by' });
 District.hasMany(WechatGroup, { foreignKey: 'district_id' });
 WechatGroup.belongsTo(District, { foreignKey: 'district_id' });
 
+// User / District <-> Pet（领养）
+User.hasMany(Pet, { foreignKey: 'user_id' });
+Pet.belongsTo(User, { foreignKey: 'user_id' });
+District.hasMany(Pet, { foreignKey: 'district_id' });
+Pet.belongsTo(District, { foreignKey: 'district_id' });
+
 module.exports = {
   sequelize,
   User,
@@ -169,5 +176,6 @@ module.exports = {
   CoinLog,
   Activity,
   ServicePost,
-  WechatGroup
+  WechatGroup,
+  Pet
 };
