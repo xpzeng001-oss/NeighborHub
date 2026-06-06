@@ -121,22 +121,7 @@ Page({
     if (d.isOwner) { wx.showToast({ title: '不能申请自己发布的宠物', icon: 'none' }); return; }
     if (d.myApplicationStatus === 'pending') { wx.showToast({ title: '你已提交申请，请耐心等待', icon: 'none' }); return; }
     if (d.status === 'adopted' || d.status === 'removed') { wx.showToast({ title: '该宠物已不可申请', icon: 'none' }); return; }
-    wx.showModal({
-      title: '申请领养',
-      editable: true,
-      placeholderText: '简单介绍下你的情况（居住、养宠经验等），方便送养人了解',
-      confirmText: '提交申请',
-      confirmColor: '#C67A52',
-      success: (res) => {
-        if (!res.confirm) return;
-        api.createAdoption({ petId: d.id, selfIntro: res.content || '' }).then(() => {
-          wx.showToast({ title: '申请已提交', icon: 'success' });
-          this.loadDetail(d.id);
-        }).catch((err) => {
-          wx.showToast({ title: (err && err.message) || '提交失败', icon: 'none' });
-        });
-      }
-    });
+    wx.navigateTo({ url: '/pages/adoptionApply/adoptionApply?petId=' + d.id + '&title=' + encodeURIComponent(d.title) });
   },
 
   onMarkAdopted() {

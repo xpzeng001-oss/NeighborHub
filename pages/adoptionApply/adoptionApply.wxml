@@ -1,0 +1,51 @@
+<!--pages/adoptionApply/adoptionApply.wxml-->
+<view class="page">
+  <view style="height: {{statusBarHeight}}px;"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack"><icon name="arrow-left" size="36" color="#1A1A1A"></icon></view>
+    <text class="nav-title">领养申请</text>
+  </view>
+
+  <scroll-view scroll-y class="form-scroll">
+    <view class="pet-banner" wx:if="{{petTitle}}">
+      <icon name="paw-print" size="32" color="#C67A52"></icon>
+      <text>申请领养：{{petTitle}}</text>
+    </view>
+
+    <view class="section">
+      <text class="section-label">自我介绍<text class="req">*</text></text>
+      <textarea class="cell-textarea" placeholder="简单介绍下你自己，让送养人放心" value="{{form.selfIntro}}" data-field="selfIntro" bindinput="onInput" maxlength="300" />
+    </view>
+
+    <view class="section">
+      <text class="section-label">居住情况</text>
+      <textarea class="cell-textarea short" placeholder="如：自有住房 / 租房（房东允许养宠）、家庭成员等" value="{{form.livingCondition}}" data-field="livingCondition" bindinput="onInput" maxlength="200" />
+    </view>
+
+    <view class="section">
+      <text class="section-label">养宠经历</text>
+      <textarea class="cell-textarea short" placeholder="是否养过宠物、养宠经验等（选填）" value="{{form.experience}}" data-field="experience" bindinput="onInput" maxlength="200" />
+    </view>
+
+    <view class="section">
+      <view class="switch-row">
+        <view class="switch-text">
+          <text class="switch-title">接受领养回访</text>
+          <text class="switch-sub">同意送养人在领养后进行回访</text>
+        </view>
+        <switch checked="{{acceptVisit}}" color="#C67A52" bindchange="toggleVisit" />
+      </view>
+    </view>
+
+    <view class="section">
+      <text class="section-label">给送养人留言</text>
+      <textarea class="cell-textarea short" placeholder="想对送养人说的话（选填）" value="{{form.message}}" data-field="message" bindinput="onInput" maxlength="200" />
+    </view>
+
+    <view style="height: 180rpx;"></view>
+  </scroll-view>
+
+  <view class="bottom-bar safe-bottom">
+    <view class="submit-btn {{submitting ? 'disabled' : ''}}" bindtap="onSubmit">提交申请</view>
+  </view>
+</view>

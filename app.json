@@ -88,6 +88,10 @@
       "pages": ["myAdoptions"]
     },
     {
+      "root": "pages/adoptionApply",
+      "pages": ["adoptionApply"]
+    },
+    {
       "root": "pages/credit",
       "pages": ["credit"]
     },
