@@ -4,9 +4,9 @@
     <text>首页</text>
   </view>
 
-  <view class="tab-item {{selected === 1 ? 'active' : ''}}" bindtap="switchTab" data-path="/pages/category/category" data-index="1">
-    <icon name="compass" size="44" color="{{selected === 1 ? '#C67A52' : '#BBBBBB'}}" filled="{{selected === 1}}"></icon>
-    <text>广场</text>
+  <view class="tab-item {{selected === 1 ? 'active' : ''}}" bindtap="switchTab" data-path="/pages/lost/lost" data-index="1">
+    <icon name="paw-print" size="44" color="{{selected === 1 ? '#C67A52' : '#BBBBBB'}}" filled="{{selected === 1}}"></icon>
+    <text>寻宠</text>
   </view>
 
   <view class="tab-center" bindtap="goPage" data-path="/pages/publish/publish">

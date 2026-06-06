@@ -1,6 +1,7 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/lost/lost",
     "pages/category/category",
     "pages/chat/chat",
     "pages/mine/mine"
@@ -125,7 +126,7 @@
   ],
   "window": {
     "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTitleText": "邻里市集",
+    "navigationBarTitleText": "邻里宠物领养",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#FEFCFA",
     "backgroundTextStyle": "dark"
@@ -144,8 +145,8 @@
         "selectedIconPath": "images/tab-home-active.png"
       },
       {
-        "pagePath": "pages/category/category",
-        "text": "分类",
+        "pagePath": "pages/lost/lost",
+        "text": "寻宠",
         "iconPath": "images/tab-home.png",
         "selectedIconPath": "images/tab-home-active.png"
       },

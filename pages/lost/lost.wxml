@@ -1,0 +1,56 @@
+<!--pages/lost/lost.wxml-->
+<view class="page">
+  <view style="height: {{statusBarHeight}}px;"></view>
+  <view class="header">
+    <text class="header-title">寻宠 · 走失寻回</text>
+  </view>
+
+  <view class="type-tabs">
+    <view class="type-tab {{activeType === item.id ? 'active' : ''}}"
+          wx:for="{{tabs}}" wx:key="id"
+          bindtap="switchType" data-id="{{item.id}}">
+      {{item.name}}
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="scroll-content" refresher-enabled="{{true}}" bindrefresherrefresh="onRefresh" refresher-triggered="{{isRefreshing}}">
+    <view class="lost-card" wx:for="{{list}}" wx:key="id">
+      <view class="card-top">
+        <view class="type-badge type-{{item.type}}">{{item.typeLabel}}</view>
+        <text class="card-title">{{item.title}}</text>
+      </view>
+
+      <view class="card-imgs" wx:if="{{item.images.length > 0}}">
+        <image wx:for="{{item.images}}" wx:for-item="img" wx:key="*this"
+               src="{{img}}" mode="aspectFill" class="card-img"
+               bindtap="previewImage" data-url="{{img}}" data-urls="{{item.images}}"></image>
+      </view>
+
+      <view class="card-meta">
+        <text class="meta-species">{{item.speciesLabel}}{{item.breed ? ' · ' + item.breed : ''}}</text>
+        <text class="meta-name" wx:if="{{item.petName}}">名字：{{item.petName}}</text>
+      </view>
+
+      <text class="card-features" wx:if="{{item.features}}">{{item.features}}</text>
+
+      <view class="card-info-row" wx:if="{{item.lostLocation}}">
+        <icon name="map-pin" size="26" color="#999"></icon><text>{{item.lostLocation}}</text>
+      </view>
+      <view class="card-info-row" wx:if="{{item.lostDate}}">
+        <icon name="calendar" size="26" color="#999"></icon><text>{{item.lostDate}}</text>
+      </view>
+
+      <view class="card-bottom">
+        <text class="reward" wx:if="{{item.reward}}">{{item.reward}}</text>
+        <text class="reward-placeholder" wx:else></text>
+        <view class="contact-btn" catchtap="onContact" data-item="{{item}}">私信</view>
+      </view>
+    </view>
+
+    <view class="empty-tip" wx:if="{{list.length === 0}}">
+      <icon name="paw-print" size="80" color="#ddd"></icon>
+      <text>暂无走失/寻获信息</text>
+    </view>
+    <view style="height: 160rpx;"></view>
+  </scroll-view>
+</view>
