@@ -6,6 +6,7 @@ router.use('/posts',    require('./posts'));
 router.use('/helps',    require('./helps'));
 router.use('/rentals',  require('./rentals'));
 router.use('/pets',     require('./pets'));
+router.use('/lost-found', require('./lostFound'));
 router.use('/upload',   require('./upload'));
 router.use('/users',    require('./users'));
 router.use('/banners',  require('./banners'));
