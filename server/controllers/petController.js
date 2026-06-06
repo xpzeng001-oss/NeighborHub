@@ -36,7 +36,7 @@ exports.list = async (req, res, next) => {
     const where = {};
     if (userId) where.user_id = Number(userId);
     if (status) where.status = status;
-    else where.status = { [Op.in]: ['available', 'adopting'] };
+    else if (!userId) where.status = { [Op.in]: ['available', 'adopting'] };
     if (species && species !== 'all') where.species = species;
     if (districtId) where.district_id = Number(districtId);
     if (keyword) {

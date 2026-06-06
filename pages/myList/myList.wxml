@@ -1,164 +1,28 @@
 <!--pages/myList/myList.wxml-->
-<wxs module="helper">
-  module.exports.actualType = function(type, subType) {
-    return type === 'activity' ? subType : type;
-  }
-  module.exports.fmtTime = function(str) {
-    if (!str) return '';
-    return str.replace('T', ' ').substring(0, 16);
-  }
-</wxs>
 <view class="page">
-  <!-- 分类Tab（我的发布） -->
-  <view class="sub-tabs" wx:if="{{type === 'publish'}}">
-    <view class="sub-tab {{publishTab === item.key ? 'active' : ''}}" wx:for="{{publishTabs}}" wx:key="key" bindtap="switchPublishTab" data-key="{{item.key}}">
-      {{item.name}}
-    </view>
-  </view>
-
-  <!-- 分类Tab（我的参与） -->
-  <view class="sub-tabs" wx:if="{{type === 'activity'}}">
-    <view class="sub-tab {{subType === item.key ? 'active' : ''}}" wx:for="{{activityTabs}}" wx:key="key" bindtap="switchSubTab" data-key="{{item.key}}">
-      {{item.name}}
-    </view>
-  </view>
-
-  <!-- 空状态 -->
-  <view class="empty" wx:if="{{!loading && list.length === 0}}">
-    <icon name="package" size="80" color="#ddd"></icon>
-    <text class="empty-text" wx:if="{{helper.actualType(type, subType) === 'publish'}}">还没有发布过内容</text>
-    <text class="empty-text" wx:elif="{{helper.actualType(type, subType) === 'favorite'}}">还没有收藏商品</text>
-    <text class="empty-text" wx:elif="{{helper.actualType(type, subType) === 'sam'}}">还没有参与拼单</text>
-    <text class="empty-text" wx:elif="{{helper.actualType(type, subType) === 'carpool'}}">还没有参与拼车</text>
-    <text class="empty-text" wx:elif="{{helper.actualType(type, subType) === 'pet'}}">还没有宠物记录</text>
-    <text class="empty-text" wx:else>还没有记录</text>
-  </view>
-
-  <!-- 我的发布（所有类型混合列表） -->
-  <view wx:if="{{type === 'publish'}}">
-    <view class="publish-item" wx:for="{{list}}" wx:key="id">
-      <view class="publish-content" bindtap="goDetail" data-id="{{item.id}}" data-type="{{item._type}}">
-        <image class="publish-img" wx:if="{{item.images && item.images.length > 0}}" src="{{item.images[0]}}" mode="aspectFill"></image>
-        <view class="publish-info">
-          <view class="publish-title-row">
-            <view class="type-tag type-{{item._type}}">{{item._typeLabel}}</view>
-            <text class="publish-title">{{item.title}}</text>
+  <scroll-view scroll-y class="scroll-content">
+    <view class="pet-row" wx:for="{{list}}" wx:key="id">
+      <view class="pet-main" bindtap="goDetail" data-id="{{item.id}}">
+        <image class="pet-thumb" src="{{item.images[0]}}" mode="aspectFill"></image>
+        <view class="pet-info">
+          <text class="pet-title">{{item.title}}</text>
+          <view class="pet-tags">
+            <text class="species-tag">{{item.speciesLabel}}{{item.breed ? ' · ' + item.breed : ''}}</text>
+            <text class="status-tag status-{{item.status}}">{{item.statusLabel}}</text>
           </view>
-          <text class="publish-desc" wx:if="{{item.description || item.content}}">{{item.description || item.content}}</text>
-          <view class="publish-bottom">
-            <text class="publish-price" wx:if="{{item._type === 'product' && !item.isFree}}">¥{{item.price}}</text>
-            <text class="publish-free" wx:if="{{item._type === 'product' && item.isFree}}">免费送</text>
-            <text class="publish-time">{{helper.fmtTime(item.createdAt)}}</text>
-          </view>
+          <text class="pet-extra" wx:if="{{type === 'pet'}}">{{item.applicationCount || 0}} 份申请 · {{item.viewCount || 0}} 浏览</text>
         </view>
       </view>
-      <!-- 闲置商品：编辑+下架+已卖出/上架/已售出 -->
-      <view class="publish-actions-row" wx:if="{{item._type === 'product'}}">
-        <block wx:if="{{item.status === 'selling'}}">
-          <view class="action-btn-row action-off" bindtap="offShelfProduct" data-id="{{item.id}}" data-index="{{index}}">
-            <text>下架</text>
-          </view>
-          <view class="action-btn-row action-sold-btn" bindtap="markSoldProduct" data-id="{{item.id}}" data-index="{{index}}">
-            <text>已卖出</text>
-          </view>
-          <view class="action-btn-row action-edit" bindtap="editProduct" data-id="{{item.id}}">
-            <text>编辑</text>
-          </view>
-        </block>
-        <view class="action-btn-row action-on" wx:elif="{{item.status === 'off'}}" bindtap="relistProduct" data-id="{{item.id}}" data-index="{{index}}">
-          <text>上架</text>
-        </view>
-        <view class="action-btn-row action-sold" wx:elif="{{item.status === 'sold'}}">
-          <text>已售出</text>
-        </view>
-      </view>
-      <!-- 其他类型：删除 -->
-      <view class="publish-actions-row" wx:else>
-        <view class="action-btn-row action-delete" bindtap="deleteItem" data-id="{{item.id}}" data-type="{{item._type}}" data-index="{{index}}">
-          <text>删除</text>
-        </view>
+      <view class="pet-actions" wx:if="{{type === 'pet'}}">
+        <view class="mini-btn" catchtap="editPet" data-id="{{item.id}}" wx:if="{{item.status !== 'adopted'}}">编辑</view>
+        <view class="mini-btn danger" catchtap="deletePet" data-id="{{item.id}}" data-index="{{index}}" wx:if="{{item.status !== 'removed'}}">下架</view>
       </view>
     </view>
-  </view>
 
-  <!-- 商品列表（收藏） -->
-  <view wx:if="{{helper.actualType(type, subType) === 'favorite'}}">
-    <view class="product-item" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
-      <image class="product-img" src="{{item.images[0] || '/images/avatar-placeholder.png'}}" mode="aspectFill"></image>
-      <view class="product-info">
-        <text class="product-title">{{item.title}}</text>
-        <view class="product-bottom">
-          <text class="product-price" wx:if="{{!item.isFree}}">¥{{item.price}}</text>
-          <text class="product-free" wx:else>免费送</text>
-          <text class="product-status {{item.status === 'sold' ? 'sold' : ''}}">{{item.status === 'sold' ? '已售出' : '在售'}}</text>
-        </view>
-      </view>
+    <view class="empty" wx:if="{{!loading && list.length === 0}}">
+      <icon name="paw-print" size="80" color="#ddd"></icon>
+      <text>{{type === 'favorite' ? '还没有收藏的宠物' : '还没有发布领养'}}</text>
     </view>
-  </view>
-
-  <!-- 帮忙列表 -->
-  <view wx:if="{{helper.actualType(type, subType) === 'help'}}">
-    <view class="help-item" wx:for="{{list}}" wx:key="id">
-      <view class="help-header">
-        <text class="help-title">{{item.title}}</text>
-        <text class="help-tag {{item.isUrgent ? 'urgent' : ''}}">{{item.isUrgent ? '紧急' : '一般'}}</text>
-      </view>
-      <text class="help-desc">{{item.description}}</text>
-      <view class="help-footer">
-        <text class="help-status {{item.status === 'fulfilled' ? 'done' : ''}}">{{item.status === 'fulfilled' ? '已完成' : '进行中'}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 拼单列表 -->
-  <view wx:if="{{helper.actualType(type, subType) === 'sam'}}">
-    <view class="general-item" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
-      <view class="general-header">
-        <text class="general-title">{{item.title}}</text>
-        <text class="general-tag {{item.status === 'open' ? 'tag-open' : 'tag-done'}}">{{item.status === 'open' ? '拼单中' : item.status === 'full' ? '已成团' : '已结束'}}</text>
-      </view>
-      <text class="general-desc">{{item.description}}</text>
-      <view class="general-footer">
-        <text class="general-meta">{{item.currentCount || 0}}/{{item.targetCount || 5}}人</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 拼车列表 -->
-  <view wx:if="{{helper.actualType(type, subType) === 'carpool'}}">
-    <view class="general-item" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
-      <view class="general-header">
-        <text class="general-title">{{item.title}}</text>
-        <text class="general-tag {{item.type === 'offer' ? 'tag-open' : 'tag-need'}}">{{item.type === 'offer' ? '有车带人' : '找车搭乘'}}</text>
-      </view>
-      <text class="general-desc">{{item.from}} → {{item.to}}</text>
-      <view class="general-footer">
-        <text class="general-meta">{{item.date}} {{item.time}}</text>
-        <text class="general-meta">{{item.fee || '免费'}}</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 宠物列表 -->
-  <view wx:if="{{helper.actualType(type, subType) === 'pet'}}">
-    <view class="general-item" wx:for="{{list}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
-      <view class="general-header">
-        <text class="general-title">{{item.title}}</text>
-        <text class="general-tag {{item.type === 'need' ? 'tag-need' : item.type === 'offer' ? 'tag-open' : 'tag-social'}}">{{item.type === 'need' ? '寻求喂养' : item.type === 'offer' ? '可以帮喂' : '宠物社交'}}</text>
-      </view>
-      <text class="general-desc">{{item.description}}</text>
-      <view class="general-footer">
-        <text class="general-meta" wx:if="{{item.petName}}">{{item.petName}}</text>
-        <text class="general-meta">{{item.responseCount || 0}}人响应</text>
-      </view>
-    </view>
-  </view>
-
-  <!-- 加载更多 -->
-  <view class="loading-more" wx:if="{{loading}}">
-    <text>加载中...</text>
-  </view>
-  <view class="loading-more" wx:if="{{!hasMore && list.length > 0}}">
-    <text>没有更多了</text>
-  </view>
+    <view style="height: 60rpx;"></view>
+  </scroll-view>
 </view>
