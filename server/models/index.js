@@ -24,6 +24,7 @@ const Activity = require('./Activity');
 const ServicePost = require('./ServicePost');
 const WechatGroup = require('./WechatGroup');
 const Pet = require('./Pet');
+const LostFound = require('./LostFound');
 
 // User <-> Product
 User.hasMany(Product, { foreignKey: 'user_id' });
@@ -151,6 +152,12 @@ Pet.belongsTo(User, { foreignKey: 'user_id' });
 District.hasMany(Pet, { foreignKey: 'district_id' });
 Pet.belongsTo(District, { foreignKey: 'district_id' });
 
+// User / District <-> LostFound（走失）
+User.hasMany(LostFound, { foreignKey: 'user_id' });
+LostFound.belongsTo(User, { foreignKey: 'user_id' });
+District.hasMany(LostFound, { foreignKey: 'district_id' });
+LostFound.belongsTo(District, { foreignKey: 'district_id' });
+
 module.exports = {
   sequelize,
   User,
@@ -177,5 +184,6 @@ module.exports = {
   Activity,
   ServicePost,
   WechatGroup,
-  Pet
+  Pet,
+  LostFound
 };
