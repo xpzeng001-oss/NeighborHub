@@ -165,6 +165,10 @@ AdoptionApplication.belongsTo(Pet, { foreignKey: 'pet_id' });
 AdoptionApplication.belongsTo(User, { as: 'Applicant', foreignKey: 'applicant_id' });
 AdoptionApplication.belongsTo(User, { as: 'Owner', foreignKey: 'owner_id' });
 
+// 收藏支持宠物
+Pet.hasMany(Favorite, { foreignKey: 'pet_id' });
+Favorite.belongsTo(Pet, { foreignKey: 'pet_id' });
+
 module.exports = {
   sequelize,
   User,
