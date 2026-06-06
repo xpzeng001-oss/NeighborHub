@@ -1,0 +1,68 @@
+<!--pages/myAdoptions/myAdoptions.wxml-->
+<view class="page">
+  <view style="height: {{statusBarHeight}}px;"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack"><icon name="arrow-left" size="36" color="#1A1A1A"></icon></view>
+    <text class="nav-title">领养申请</text>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{activeTab === 'mine' ? 'active' : ''}}" bindtap="switchTab" data-tab="mine">我申请的</view>
+    <view class="seg-item {{activeTab === 'received' ? 'active' : ''}}" bindtap="switchTab" data-tab="received">收到的</view>
+  </view>
+
+  <scroll-view scroll-y class="scroll-content">
+    <!-- 我申请的 -->
+    <block wx:if="{{activeTab === 'mine'}}">
+      <view class="app-card" wx:for="{{mineList}}" wx:key="id">
+        <view class="pet-row" bindtap="goPet" data-id="{{item.petId}}">
+          <image class="pet-thumb" src="{{item.pet.images[0]}}" mode="aspectFill"></image>
+          <view class="pet-info">
+            <text class="pet-title">{{item.pet.title}}</text>
+            <text class="app-status status-{{item.status}}">{{item.statusLabel}}</text>
+          </view>
+        </view>
+        <text class="reject-reason" wx:if="{{item.status === 'rejected' && item.rejectReason}}">拒绝理由：{{item.rejectReason}}</text>
+        <view class="card-actions">
+          <view class="act-btn outline" wx:if="{{item.status === 'pending'}}" catchtap="onWithdraw" data-id="{{item.id}}">撤回</view>
+          <view class="act-btn" catchtap="contact" data-user="{{item.owner}}">私信送养人</view>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{mineList.length === 0}}">
+        <icon name="paw-print" size="80" color="#ddd"></icon>
+        <text>还没有提交领养申请</text>
+      </view>
+    </block>
+
+    <!-- 收到的 -->
+    <block wx:else>
+      <view class="app-card" wx:for="{{receivedList}}" wx:key="id">
+        <view class="pet-row" bindtap="goPet" data-id="{{item.petId}}">
+          <image class="pet-thumb" src="{{item.pet.images[0]}}" mode="aspectFill"></image>
+          <view class="pet-info">
+            <text class="pet-title">{{item.pet.title}}</text>
+            <text class="app-status status-{{item.status}}">{{item.statusLabel}}</text>
+          </view>
+        </view>
+        <view class="applicant-row">
+          <image class="applicant-avatar" src="{{item.applicant.avatarUrl || '/images/avatar-placeholder.png'}}" mode="aspectFill"></image>
+          <text class="applicant-name">{{item.applicant.nickName}}</text>
+        </view>
+        <text class="self-intro" wx:if="{{item.selfIntro}}">{{item.selfIntro}}</text>
+        <view class="card-actions">
+          <view class="act-btn" catchtap="contact" data-user="{{item.applicant}}">私信</view>
+          <block wx:if="{{item.status === 'pending'}}">
+            <view class="act-btn outline" catchtap="onReject" data-id="{{item.id}}">拒绝</view>
+            <view class="act-btn primary" catchtap="onApprove" data-id="{{item.id}}">通过</view>
+          </block>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{receivedList.length === 0}}">
+        <icon name="paw-print" size="80" color="#ddd"></icon>
+        <text>还没有收到领养申请</text>
+      </view>
+    </block>
+
+    <view style="height: 60rpx;"></view>
+  </scroll-view>
+</view>

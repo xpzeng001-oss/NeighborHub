@@ -84,6 +84,10 @@
       "pages": ["myList"]
     },
     {
+      "root": "pages/myAdoptions",
+      "pages": ["myAdoptions"]
+    },
+    {
       "root": "pages/credit",
       "pages": ["credit"]
     },
