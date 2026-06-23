@@ -1,13 +1,16 @@
 // pages/search/search.js
 const api = require('../../utils/api');
 
+const SPECIES_LABEL = { cat: '猫', dog: '狗', other: '其他' };
+const STATUS_LABEL = { available: '待领养', adopting: '申请中', adopted: '已领养' };
+
 Page({
   data: {
     keyword: '',
     searched: false,
     results: [],
     searchHistory: [],
-    hotKeywords: ['婴儿推车', '书架', 'iPad', '哑铃', '花盆', '儿童绘本', '电钻', '自行车']
+    hotKeywords: ['猫', '狗', '金毛', '中华田园猫', '布偶', '奶猫', '柯基', '泰迪']
   },
 
   onLoad() {
@@ -26,7 +29,6 @@ Page({
     const keyword = this.data.keyword.trim();
     if (!keyword) return;
 
-    // 保存搜索历史
     let history = this.data.searchHistory;
     history = history.filter(h => h !== keyword);
     history.unshift(keyword);
@@ -34,10 +36,14 @@ Page({
     this.setData({ searchHistory: history });
     wx.setStorageSync('searchHistory', history);
 
-    // 搜索
     try {
-      const data = await api.getProducts({ keyword });
-      this.setData({ results: data.list || [], searched: true });
+      const data = await api.getPets({ keyword, pageSize: 30 });
+      const results = (data.list || []).map(p => ({
+        ...p,
+        speciesLabel: SPECIES_LABEL[p.species] || '其他',
+        statusLabel: STATUS_LABEL[p.status] || ''
+      }));
+      this.setData({ results, searched: true });
     } catch (err) {
       this.setData({ results: [], searched: true });
     }
@@ -64,6 +70,6 @@ Page({
 
   goDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: '/pages/detail/detail?id=' + id });
+    wx.navigateTo({ url: '/pages/petDetail/petDetail?id=' + id });
   }
 });
