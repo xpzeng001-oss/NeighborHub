@@ -22,12 +22,15 @@
 
   <scroll-view scroll-y class="scroll-content" refresher-enabled="{{true}}" bindrefresherrefresh="onRefresh" refresher-triggered="{{isRefreshing}}" bindscrolltolower="onLoadMore" lower-threshold="120">
 
-    <!-- Banner 轮播 -->
-    <swiper class="banner-swiper" autoplay circular indicator-dots indicator-color="rgba(255,255,255,0.5)" indicator-active-color="#ffffff" interval="4000" duration="500">
-      <swiper-item>
-        <image class="banner-img" src="/images/banner-card.jpg" mode="aspectFill"></image>
-      </swiper-item>
-    </swiper>
+    <!-- Banner -->
+    <view class="banner">
+      <image class="banner-img" src="/images/banner-card.jpg" mode="aspectFill"></image>
+      <view class="banner-mask"></view>
+      <view class="banner-text">
+        <text class="banner-title">领养代替购买</text>
+        <text class="banner-sub">给ta一个温暖的家</text>
+      </view>
+    </view>
 
     <!-- 物种筛选 -->
     <scroll-view scroll-x class="type-scroll" enhanced show-scrollbar="{{false}}">
