@@ -2,14 +2,12 @@ const app = getApp();
 const api = require('../../utils/api');
 
 const TABS = [
-  { key: 'product', name: '商品' },
-  { key: 'post', name: '帖子' },
-  { key: 'activity', name: '活动' },
-  { key: 'help', name: '互助' },
-  { key: 'carpool', name: '拼车' },
-  { key: 'pet', name: '宠物' },
-  { key: 'sam', name: '代购' }
+  { key: 'pet', name: '发布的领养' },
+  { key: 'lost', name: '走失 / 寻获' }
 ];
+const SPECIES_LABEL = { cat: '猫', dog: '狗', other: '其他' };
+const PET_STATUS = { available: '待领养', adopting: '申请中', adopted: '已领养', removed: '已下架' };
+const LOST_STATUS = { searching: '寻找中', resolved: '已找到', closed: '已关闭' };
 
 Page({
   data: {
@@ -17,14 +15,9 @@ Page({
     userInfo: null,
     notFound: false,
     tabs: TABS,
-    activeTab: 'product',
+    activeTab: 'pet',
     list: [],
-    leftProducts: [],
-    rightProducts: [],
-    loading: true,
-    refreshing: false,
-    page: 1,
-    hasMore: true
+    loading: true
   },
 
   onLoad(options) {
@@ -41,9 +34,7 @@ Page({
   async loadUserInfo() {
     try {
       const userInfo = await api.getUser(this.data.userId);
-      if (userInfo.createdAt) {
-        userInfo.createdAt = userInfo.createdAt.substring(0, 10);
-      }
+      if (userInfo.createdAt) userInfo.createdAt = userInfo.createdAt.substring(0, 10);
       this.setData({ userInfo });
       wx.setNavigationBarTitle({ title: userInfo.nickName + ' 的主页' });
     } catch (err) {
@@ -54,92 +45,45 @@ Page({
   switchTab(e) {
     const key = e.currentTarget.dataset.key;
     if (key === this.data.activeTab) return;
-    this.setData({ activeTab: key, list: [], page: 1, hasMore: true });
+    this.setData({ activeTab: key, list: [] });
     this.loadList();
   },
 
   async loadList() {
-    if (this.data.loading && this.data.page > 1) return;
     this.setData({ loading: true });
-    const { userId, activeTab, page } = this.data;
-    const params = { userId, page, pageSize: 20 };
-
+    const { userId, activeTab } = this.data;
     try {
-      let result;
-      if (activeTab === 'product') {
-        result = await api.getProducts(params);
-      } else if (activeTab === 'post') {
-        result = await api.getPosts(params);
-      } else if (activeTab === 'activity') {
-        result = await api.getActivities(params);
-      } else if (activeTab === 'help') {
-        result = await api.getHelps(params);
-      } else if (activeTab === 'carpool') {
-        result = await api.getCarpools(params);
-      } else if (activeTab === 'pet') {
-        result = await api.getPets(params);
-      } else if (activeTab === 'sam') {
-        result = await api.getSams(params);
+      let list;
+      if (activeTab === 'pet') {
+        const result = await api.getPets({ userId, pageSize: 50 });
+        list = (result.list || []).map(p => ({
+          ...p, _type: 'pet',
+          subLabel: (SPECIES_LABEL[p.species] || '') + (p.breed ? ' · ' + p.breed : ''),
+          statusLabel: PET_STATUS[p.status] || ''
+        }));
+      } else {
+        const result = await api.getLostFound({ userId, pageSize: 50 });
+        list = (result.list || []).map(p => ({
+          ...p, _type: 'lost',
+          subLabel: (p.type === 'lost' ? '走失' : '寻获') + ' · ' + (SPECIES_LABEL[p.species] || ''),
+          statusLabel: LOST_STATUS[p.status] || ''
+        }));
       }
-
-      const newList = result.list || [];
-      const fullList = page === 1 ? newList : [...this.data.list, ...newList];
-      const updates = {
-        list: fullList,
-        page: page + 1,
-        hasMore: newList.length >= 20,
-        loading: false
-      };
-      // 商品 tab 分左右列做瀑布流
-      if (activeTab === 'product') {
-        const left = [], right = [];
-        fullList.forEach((item, i) => {
-          if (i % 2 === 0) left.push(item);
-          else right.push(item);
-        });
-        updates.leftProducts = left;
-        updates.rightProducts = right;
-      }
-      this.setData(updates);
+      this.setData({ list, loading: false });
     } catch (err) {
       this.setData({ loading: false });
     }
   },
 
-  onScrollToLower() {
-    if (this.data.hasMore && !this.data.loading) {
-      this.loadList();
-    }
-  },
-
-  onRefresh() {
-    this.setData({ page: 1, list: [], hasMore: true, refreshing: true });
-    Promise.all([this.loadUserInfo(), this.loadList()]).then(() => {
-      this.setData({ refreshing: false });
-    });
-  },
-
   goDetail(e) {
     const { id, type } = e.currentTarget.dataset;
-    const routes = {
-      product: '/pages/detail/detail?id=',
-      post: '/pages/forumDetail/forumDetail?id=',
-      activity: '/pages/activityDetail/activityDetail?id=',
-      pet: '/pages/petDetail/petDetail?id=',
-      sam: '/pages/samDetail/samDetail?id='
-    };
-    const route = routes[type || this.data.activeTab];
-    if (route) {
-      wx.navigateTo({ url: route + id });
-    }
+    if (type === 'lost') wx.navigateTo({ url: '/pages/lostDetail/lostDetail?id=' + id });
+    else wx.navigateTo({ url: '/pages/petDetail/petDetail?id=' + id });
   },
 
   onSendMessage() {
     const userInfo = app.globalData.userInfo;
-    if (!userInfo) {
-      app.login();
-      return;
-    }
+    if (!userInfo) { app.login(); return; }
     const { userId } = this.data;
     const target = this.data.userInfo;
     wx.navigateTo({
@@ -150,10 +94,7 @@ Page({
   },
 
   goBack() {
-    if (getCurrentPages().length > 1) {
-      wx.navigateBack();
-    } else {
-      wx.switchTab({ url: '/pages/index/index' });
-    }
+    if (getCurrentPages().length > 1) wx.navigateBack();
+    else wx.switchTab({ url: '/pages/index/index' });
   }
 });
