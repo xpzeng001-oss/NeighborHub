@@ -132,6 +132,7 @@ Page({
         dewormed: this.data.dewormed,
         healthNote: form.healthNote.trim(),
         description: form.description.trim(),
+        images,
         adoptionFee: Number(form.adoptionFee) || 0,
         districtId: (district && district.id) || null,
         contactPhone: form.contactPhone.trim(),

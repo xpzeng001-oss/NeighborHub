@@ -96,6 +96,10 @@
       "pages": ["lostDetail"]
     },
     {
+      "root": "pages/publishLost",
+      "pages": ["publishLost"]
+    },
+    {
       "root": "pages/credit",
       "pages": ["credit"]
     },
