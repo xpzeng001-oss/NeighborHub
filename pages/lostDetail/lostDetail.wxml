@@ -1,0 +1,78 @@
+<view class="page">
+  <view style="height: {{statusBarHeight}}px;"></view>
+  <view class="nav-bar">
+    <view class="nav-back" bindtap="goBack"><icon name="arrow-left" size="36" color="#1A1A1A"></icon></view>
+    <text class="nav-title">{{detail.typeLabel || '走失'}}详情</text>
+  </view>
+
+  <scroll-view scroll-y class="scroll-content" wx:if="{{detail}}">
+    <swiper wx:if="{{detail.images.length > 0}}" class="photo-swiper" circular indicator-dots="{{detail.images.length > 1}}" indicator-active-color="#C67A52">
+      <swiper-item wx:for="{{detail.images}}" wx:key="*this">
+        <image class="photo" src="{{item}}" mode="aspectFill" bindtap="previewImage" data-url="{{item}}"></image>
+      </swiper-item>
+    </swiper>
+
+    <view class="main-card">
+      <view class="title-row">
+        <view class="type-badge type-{{detail.type}}">{{detail.typeLabel}}</view>
+        <view class="status-pill {{detail.status !== 'searching' ? 'done' : ''}}">{{detail.statusLabel}}</view>
+      </view>
+      <text class="detail-title">{{detail.title}}</text>
+
+      <view class="meta-line">
+        <text>{{detail.speciesLabel}}</text>
+        <text wx:if="{{detail.breed}}"> · {{detail.breed}}</text>
+        <text wx:if="{{detail.petName}}"> · 名字：{{detail.petName}}</text>
+      </view>
+
+      <view class="info-item" wx:if="{{detail.features}}">
+        <text class="info-label">外观特征</text>
+        <text class="info-value">{{detail.features}}</text>
+      </view>
+      <view class="info-item" wx:if="{{detail.lostLocation}}">
+        <text class="info-label">{{detail.type === 'lost' ? '走失地点' : '发现地点'}}</text>
+        <text class="info-value">{{detail.lostLocation}}</text>
+      </view>
+      <view class="info-item" wx:if="{{detail.lostDate}}">
+        <text class="info-label">{{detail.type === 'lost' ? '走失日期' : '发现日期'}}</text>
+        <text class="info-value">{{detail.lostDate}}</text>
+      </view>
+      <view class="info-item" wx:if="{{detail.reward}}">
+        <text class="info-label">酬谢</text>
+        <text class="info-value reward">{{detail.reward}}</text>
+      </view>
+    </view>
+
+    <view class="desc-card" wx:if="{{detail.description}}">
+      <text class="card-label">详细描述</text>
+      <text class="desc-text">{{detail.description}}</text>
+    </view>
+
+    <view class="author-card" bindtap="goUserProfile">
+      <image class="author-avatar" src="{{detail.userAvatar || '/images/avatar-placeholder.png'}}" mode="aspectFill"></image>
+      <view class="author-info">
+        <text class="author-name">{{detail.userName}}</text>
+        <text class="author-sub">{{detail.districtName}}</text>
+      </view>
+      <icon name="caret-right" size="28" color="#ccc"></icon>
+    </view>
+
+    <view style="height: 200rpx;"></view>
+  </scroll-view>
+
+  <view class="bottom-bar safe-bottom" wx:if="{{detail}}">
+    <button class="btn-icon" bindtap="onContact">
+      <icon name="message-circle" size="36" color="#1A1A1A" filled></icon>
+      <text>私信</text>
+    </button>
+    <button class="btn-icon" wx:if="{{detail.contactWechat}}" bindtap="onCopyWechat">
+      <icon name="wechat-logo" size="36" color="#07C160" filled></icon>
+      <text>微信</text>
+    </button>
+    <button class="btn-icon" wx:if="{{detail.contactPhone}}" bindtap="onCallPhone">
+      <icon name="phone" size="36" color="#C67A52" filled></icon>
+      <text>电话</text>
+    </button>
+    <view class="btn-main" wx:if="{{detail.isOwner && detail.status === 'searching'}}" bindtap="onResolve">标记已找到</view>
+  </view>
+</view>

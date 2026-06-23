@@ -60,10 +60,9 @@ Page({
     this.setData({ isRefreshing: false });
   },
 
-  previewImage(e) {
-    const url = e.currentTarget.dataset.url;
-    const urls = e.currentTarget.dataset.urls || [url];
-    if (url) wx.previewImage({ current: url, urls });
+  goDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (id) wx.navigateTo({ url: '/pages/lostDetail/lostDetail?id=' + id });
   },
 
   onContact(e) {

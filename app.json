@@ -92,6 +92,10 @@
       "pages": ["adoptionApply"]
     },
     {
+      "root": "pages/lostDetail",
+      "pages": ["lostDetail"]
+    },
+    {
       "root": "pages/credit",
       "pages": ["credit"]
     },
