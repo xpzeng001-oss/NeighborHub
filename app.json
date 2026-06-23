@@ -2,106 +2,49 @@
   "pages": [
     "pages/index/index",
     "pages/lost/lost",
-    "pages/category/category",
     "pages/chat/chat",
     "pages/mine/mine"
   ],
   "subPackages": [
     {
-      "root": "pages/detail",
-      "pages": ["detail"]
-    },
-    {
       "root": "pages/publish",
       "pages": ["publish"]
-    },
-    {
-      "root": "pages/search",
-      "pages": ["search"]
-    },
-    {
-      "root": "pages/forum",
-      "pages": ["forum"]
-    },
-    {
-      "root": "pages/forumDetail",
-      "pages": ["forumDetail"]
-    },
-    {
-      "root": "pages/forumPublish",
-      "pages": ["forumPublish"]
-    },
-    {
-      "root": "pages/help",
-      "pages": ["help"]
-    },
-    {
-      "root": "pages/rental",
-      "pages": ["rental"]
-    },
-    {
-      "root": "pages/pet",
-      "pages": ["pet"]
-    },
-    {
-      "root": "pages/petDetail",
-      "pages": ["petDetail"]
-    },
-    {
-      "root": "pages/sam",
-      "pages": ["sam"]
-    },
-    {
-      "root": "pages/samDetail",
-      "pages": ["samDetail"]
-    },
-    {
-      "root": "pages/carpool",
-      "pages": ["carpool"]
-    },
-    {
-      "root": "pages/carpoolDetail",
-      "pages": ["carpoolDetail"]
-    },
-    {
-      "root": "pages/serviceDetail",
-      "pages": ["serviceDetail"]
-    },
-    {
-      "root": "pages/activity",
-      "pages": ["activity"]
-    },
-    {
-      "root": "pages/activityDetail",
-      "pages": ["activityDetail"]
-    },
-    {
-      "root": "pages/chatDetail",
-      "pages": ["chatDetail"]
-    },
-    {
-      "root": "pages/myList",
-      "pages": ["myList"]
-    },
-    {
-      "root": "pages/myAdoptions",
-      "pages": ["myAdoptions"]
-    },
-    {
-      "root": "pages/adoptionApply",
-      "pages": ["adoptionApply"]
-    },
-    {
-      "root": "pages/lostDetail",
-      "pages": ["lostDetail"]
     },
     {
       "root": "pages/publishLost",
       "pages": ["publishLost"]
     },
     {
-      "root": "pages/credit",
-      "pages": ["credit"]
+      "root": "pages/search",
+      "pages": ["search"]
+    },
+    {
+      "root": "pages/petDetail",
+      "pages": ["petDetail"]
+    },
+    {
+      "root": "pages/lostDetail",
+      "pages": ["lostDetail"]
+    },
+    {
+      "root": "pages/adoptionApply",
+      "pages": ["adoptionApply"]
+    },
+    {
+      "root": "pages/myAdoptions",
+      "pages": ["myAdoptions"]
+    },
+    {
+      "root": "pages/myList",
+      "pages": ["myList"]
+    },
+    {
+      "root": "pages/chatDetail",
+      "pages": ["chatDetail"]
+    },
+    {
+      "root": "pages/userProfile",
+      "pages": ["userProfile"]
     },
     {
       "root": "pages/report",
@@ -128,16 +71,8 @@
       "pages": ["admin"]
     },
     {
-      "root": "pages/communityApply",
-      "pages": ["communityApply"]
-    },
-    {
       "root": "pages/dashboard",
       "pages": ["dashboard"]
-    },
-    {
-      "root": "pages/userProfile",
-      "pages": ["userProfile"]
     }
   ],
   "window": {
