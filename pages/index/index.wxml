@@ -24,12 +24,7 @@
 
     <!-- Banner -->
     <view class="banner">
-      <image class="banner-img" src="/images/banner-card.jpg" mode="aspectFill"></image>
-      <view class="banner-mask"></view>
-      <view class="banner-text">
-        <text class="banner-title">领养代替购买</text>
-        <text class="banner-sub">给ta一个温暖的家</text>
-      </view>
+      <image class="banner-img" src="/images/banner-card.jpg" mode="widthFix"></image>
     </view>
 
     <!-- 物种筛选 -->
