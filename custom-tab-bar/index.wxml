@@ -9,7 +9,7 @@
     <text>寻宠</text>
   </view>
 
-  <view class="tab-center" bindtap="goPage" data-path="/pages/publish/publish">
+  <view class="tab-center" bindtap="onPublishTap">
     <view class="fab-btn">
       <icon name="plus" size="40" color="#fff"></icon>
     </view>

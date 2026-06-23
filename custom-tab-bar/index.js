@@ -40,6 +40,17 @@ Component({
       }
       wx.navigateTo({ url: url });
     },
+    onPublishTap() {
+      const app = getApp();
+      if (!app.globalData.userInfo) { app.login(); return; }
+      wx.showActionSheet({
+        itemList: ['发布领养', '发布寻宠'],
+        success: (res) => {
+          if (res.tapIndex === 0) wx.navigateTo({ url: '/pages/publish/publish' });
+          else if (res.tapIndex === 1) wx.navigateTo({ url: '/pages/publishLost/publishLost' });
+        }
+      });
+    },
     fetchUnread() {
       const token = wx.getStorageSync('token');
       if (!token) return;
