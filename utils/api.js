@@ -100,6 +100,7 @@ const withdrawAdoption     = (id)       => request({ url: '/api/adoptions/' + id
 const getUser       = (id)       => request({ url: '/api/users/' + id });
 const updateUser    = (id, data) => request({ url: '/api/users/' + id, method: 'PUT', data });
 const getDistricts  = ()         => request({ url: '/api/communities/districts' });
+const getBanners    = ()         => request({ url: '/api/banners' });
 
 // 举报 / 反馈
 const getReports    = (params)  => request({ url: '/api/reports', data: params });
@@ -147,7 +148,7 @@ module.exports = {
   getPets, getPetDetail, createPet, updatePet, deletePet, togglePetFavorite, markPetAdopted, getMyPetFavorites,
   getLostFound, getLostFoundDetail, createLostFound, updateLostFound, deleteLostFound, resolveLostFound,
   createAdoption, getMyAdoptions, getReceivedAdoptions, approveAdoption, rejectAdoption, withdrawAdoption,
-  getUser, updateUser, getDistricts,
+  getUser, updateUser, getDistricts, getBanners,
   getReports, createReport, getFeedbacks, createFeedback,
   getConversations, createConversation, getMessages, sendMessage, markConversationRead,
   getWechatGroups, createWechatGroup, updateWechatGroup, deleteWechatGroup,

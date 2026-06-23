@@ -19,6 +19,7 @@ Page({
     currentDistrict: '选择地区',
     districts: [],
     showDistrictPicker: false,
+    banners: [{ id: 0, image: '/images/banner-card.jpg', link: '' }],
     speciesTabs,
     activeSpecies: 'all',
     pets: [],
@@ -32,6 +33,7 @@ Page({
   },
 
   onLoad() {
+    this.loadBanners();
     const menuRect = wx.getMenuButtonBoundingClientRect();
     const district = app.globalData.currentDistrict;
     this.setData({
@@ -67,6 +69,19 @@ Page({
         this.setData({ districts: list });
       }
     } catch (e) {}
+  },
+
+  async loadBanners() {
+    try {
+      const data = await api.getBanners();
+      const list = data.list || [];
+      if (list.length > 0) this.setData({ banners: list });
+    } catch (e) {}
+  },
+
+  onBannerTap(e) {
+    const link = e.currentTarget.dataset.link;
+    if (link) wx.navigateTo({ url: link });
   },
 
   async loadPets(loadMore = false) {

@@ -23,9 +23,11 @@
   <scroll-view scroll-y class="scroll-content" refresher-enabled="{{true}}" bindrefresherrefresh="onRefresh" refresher-triggered="{{isRefreshing}}" bindscrolltolower="onLoadMore" lower-threshold="120">
 
     <!-- Banner -->
-    <view class="banner">
-      <image class="banner-img" src="/images/banner-card.jpg" mode="widthFix"></image>
-    </view>
+    <swiper class="banner" autoplay="{{banners.length > 1}}" circular="{{banners.length > 1}}" indicator-dots="{{banners.length > 1}}" indicator-active-color="#C67A52" interval="4000" duration="500">
+      <swiper-item wx:for="{{banners}}" wx:key="id" bindtap="onBannerTap" data-link="{{item.link}}">
+        <image class="banner-img" src="{{item.image}}" mode="aspectFill"></image>
+      </swiper-item>
+    </swiper>
 
     <!-- 物种筛选 -->
     <scroll-view scroll-x class="type-scroll" enhanced show-scrollbar="{{false}}">
