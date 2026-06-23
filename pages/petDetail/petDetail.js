@@ -140,6 +140,21 @@ Page({
     });
   },
 
+  onReport() {
+    const d = this.data.detail;
+    if (!d) return;
+    if (!app.globalData.userInfo) { app.login(() => this.onReport()); return; }
+    const reasons = ['虚假信息', '涉嫌买卖 / 营利', '不当内容', '其他'];
+    wx.showActionSheet({
+      itemList: reasons,
+      success: (res) => {
+        api.createReport({ targetType: 'pet', targetId: d.id, reason: reasons[res.tapIndex] })
+          .then(() => wx.showToast({ title: '举报已提交，感谢反馈', icon: 'none' }))
+          .catch(() => {});
+      }
+    });
+  },
+
   onShareAppMessage() {
     const d = this.data.detail;
     return {

@@ -7,8 +7,8 @@ const STATUS_MAP = {
 };
 
 const TYPE_MAP = {
-  product: '商品',
-  post: '帖子',
+  pet: '领养',
+  lost: '走失',
   user: '用户'
 };
 

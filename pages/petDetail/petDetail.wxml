@@ -6,6 +6,9 @@
       <icon name="arrow-left" size="36" color="#1A1A1A"></icon>
     </view>
     <text class="nav-title">领养详情</text>
+    <view class="nav-report" wx:if="{{detail && !detail.isOwner}}" bindtap="onReport">
+      <icon name="alert-triangle" size="32" color="#999"></icon>
+    </view>
   </view>
 
   <scroll-view scroll-y class="scroll-content" wx:if="{{detail}}">

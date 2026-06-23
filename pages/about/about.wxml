@@ -3,14 +3,14 @@
   <!-- 应用信息 -->
   <view class="app-header">
     <view class="app-logo-text">邻</view>
-    <text class="app-name">邻里市集</text>
+    <text class="app-name">邻里宠物领养</text>
     <text class="app-version">v1.0.0</text>
   </view>
 
   <!-- 简介 -->
   <view class="section">
     <view class="section-title">应用简介</view>
-    <text class="desc">邻里市集是一个专为小区居民打造的闲置物品交易与互助平台。在这里，您可以与邻居交换闲置好物、发起求助、参与社区论坛，让邻里关系更加温暖。</text>
+    <text class="desc">邻里宠物领养是一个面向本地的宠物领养与走失寻回平台。在这里，您可以为毛孩子寻找新家、申请领养一只待领养的宠物，或发布走失/寻获信息，帮助更多毛孩子找到家、回到家。</text>
   </view>
 
   <!-- 功能特点 -->
@@ -41,6 +41,6 @@
   </view>
 
   <view class="footer">
-    <text class="copyright">Copyright 2026 邻里市集</text>
+    <text class="copyright">Copyright 2026 邻里宠物领养</text>
   </view>
 </view>
